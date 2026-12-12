@@ -488,6 +488,64 @@
     .m-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
     .m-chip.active { border-color: var(--teal-main); background: var(--teal-tint); }
 
+    .exp-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #E5DEC9;
+      justify-content: flex-end;
+    }
+
+    .exp-mini-btn {
+      border: 1.5px solid #E2D9C8;
+      background: var(--input-bg);
+      color: var(--brown-dark);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .exp-mini-btn.edit {
+      border-color: var(--teal-main);
+      background: var(--teal-tint);
+      color: var(--teal-main);
+    }
+
+    .exp-mini-btn.del {
+      border-color: #F3C4C7;
+      background: #FFF4F5;
+      color: var(--coral-accent);
+    }
+
+    .exp-edit-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px dashed var(--teal-soft);
+    }
+
+    .exp-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .exp-edit-input, .exp-edit-select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid #E2D9C8;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brown-dark);
+      font-family: inherit;
+      outline: none;
+    }
+
     /* ====== 準備清單專屬樣式 ====== */
     .filter-row {
       display: flex;
@@ -572,7 +630,6 @@
       color: var(--brown-light);
     }
 
-    /* 清楚嘅自訂 Checkbox */
     .tick-box {
       width: 22px;
       height: 22px;
@@ -1021,7 +1078,6 @@
       <button class="seg-btn" id="tabPrepBuy" onclick="switchPrepSub('buy')">🛒 想買</button>
     </div>
 
-    <!-- 只有「行李」先顯示全部＋所有成員選擇列；「想買」會自動隱藏 -->
     <div class="filter-row" id="prepMemberFilter"></div>
     <div id="prepListsContainer"></div>
 
@@ -1093,6 +1149,8 @@
     { id: '2027-01-07', day: 'DAY 6', short: '7/1', full: '2027年1月7日', week: '四' }
   ];
 
+  const PAY_METHODS = ['現金', 'Alipay', 'Suica', '信用卡', '其他'];
+
   const DEFAULT_STATE = {
     members: [
       { id: 'm1', name: '成員 1', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&h=120&fit=crop' },
@@ -1127,7 +1185,7 @@
     ]
   };
 
-let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_STATE;
+  let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_STATE;
   if (!state.luggageCategories) state.luggageCategories = DEFAULT_STATE.luggageCategories;
   if (!state.buyCategories) state.buyCategories = DEFAULT_STATE.buyCategories;
 
@@ -1176,7 +1234,7 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
           buyCategories: data.state.buyCategories || DEFAULT_STATE.buyCategories
         };
         localStorage.setItem('osaka_trip_2027_v2', JSON.stringify(state));
-        if (forceRender || !isUserEditingInput()) {
+        if (forceRender || (!isUserEditingInput() && !editingExpenseId)) {
           renderAll();
         }
       }
@@ -1192,10 +1250,12 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
   let jpyToHkdRate = 0.052;
   let currentPayMethod = '現金';
   let selectedSplitMembers = state.members.map(m => m.id);
+  let editingExpenseId = null;
+  let editSplitTemp = [];
   let prepSubTab = 'luggage';
   let prepMemberFilter = 'ALL';
-  let editingCategories = {}; // 記錄邊個類別正處於「編輯」狀態
-  let editingMemberId = null; // 記錄邊位成員正處於「編輯」狀態
+  let editingCategories = {};
+  let editingMemberId = null;
   let uploadedAvatarData = '';
   let wheelAngle = 0;
 
@@ -1206,8 +1266,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btnEl.classList.add('active');
     renderAll();
-  pullRemoteState(true);
-  setInterval(() => pullRemoteState(false), 10000);
   }
 
   // ====== 頂部頭像同步 ======
@@ -1368,7 +1426,7 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     renderPlanPage();
   }
 
-  // ====== 3. 記帳頁邏輯 ======
+  // ====== 3. 記帳頁邏輯（支援修改及移除） ======
   async function fetchFxRate() {
     try {
       const res = await fetch('https://open.er-api.com/v6/latest/JPY');
@@ -1459,7 +1517,75 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     switchExpSub('list');
   }
 
+  function startEditExpense(expId) {
+    const exp = state.expenses.find(e => e.id === expId);
+    if (!exp) return;
+    editingExpenseId = expId;
+    editSplitTemp = Array.isArray(exp.splitWith) && exp.splitWith.length > 0
+      ? [...exp.splitWith]
+      : state.members.map(m => m.id);
+    renderExpenseRecords();
+  }
+
+  function cancelEditExpense() {
+    editingExpenseId = null;
+    editSplitTemp = [];
+    renderExpenseRecords();
+  }
+
+  function toggleEditSplitMember(memberId) {
+    if (editSplitTemp.includes(memberId)) {
+      if (editSplitTemp.length > 1) {
+        editSplitTemp = editSplitTemp.filter(id => id !== memberId);
+      }
+    } else {
+      editSplitTemp.push(memberId);
+    }
+    renderExpenseRecords();
+  }
+
+  function confirmEditExpense(expId) {
+    const exp = state.expenses.find(e => e.id === expId);
+    if (!exp) return;
+
+    const note = document.getElementById('edit_exp_note_' + expId).value.trim();
+    const amount = parseFloat(document.getElementById('edit_exp_amount_' + expId).value);
+    const currency = document.getElementById('edit_exp_curr_' + expId).value;
+    const date = document.getElementById('edit_exp_date_' + expId).value;
+    const payer = document.getElementById('edit_exp_payer_' + expId).value;
+    const payMethod = document.getElementById('edit_exp_pay_' + expId).value;
+    const place = document.getElementById('edit_exp_place_' + expId).value.trim();
+
+    if (!note) return alert('項目名稱唔可以留空！');
+    if (!amount || amount <= 0) return alert('請輸入正確金額！');
+
+    const validSplits = editSplitTemp.filter(id => state.members.some(m => m.id === id));
+    exp.note = note;
+    exp.amount = amount;
+    exp.currency = currency;
+    exp.hkdAmount = currency === 'JPY' ? amount * jpyToHkdRate : amount;
+    exp.date = date;
+    exp.payer = payer;
+    exp.payMethod = payMethod;
+    exp.place = place;
+    exp.splitWith = validSplits.length > 0 ? validSplits : [state.members[0].id];
+
+    editingExpenseId = null;
+    editSplitTemp = [];
+    saveState();
+    renderExpenseRecords();
+  }
+
+  function deleteExpense(expId) {
+    if (!confirm('確定要移除呢筆記帳記錄？')) return;
+    state.expenses = state.expenses.filter(e => e.id !== expId);
+    if (editingExpenseId === expId) editingExpenseId = null;
+    saveState();
+    renderExpenseRecords();
+  }
+
   function switchExpSub(sub) {
+    if (sub === 'input') editingExpenseId = null;
     document.getElementById('tabExpInput').classList.toggle('active', sub === 'input');
     document.getElementById('tabExpList').classList.toggle('active', sub === 'list');
     document.getElementById('expInputView').style.display = sub === 'input' ? 'block' : 'none';
@@ -1475,9 +1601,11 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     state.expenses.forEach(e => {
       totalHKD += e.hkdAmount;
       if (balances[e.payer] !== undefined) balances[e.payer] += e.hkdAmount;
-      const share = e.hkdAmount / e.splitWith.length;
-      e.splitWith.forEach(mid => {
-        if (balances[mid] !== undefined) balances[mid] -= share;
+      const splits = (e.splitWith || []).filter(mid => balances[mid] !== undefined);
+      const activeSplits = splits.length > 0 ? splits : state.members.map(m => m.id);
+      const share = e.hkdAmount / activeSplits.length;
+      activeSplits.forEach(mid => {
+        balances[mid] -= share;
       });
     });
 
@@ -1503,24 +1631,93 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
 
     recWrap.innerHTML = state.expenses.map(e => {
       const payer = state.members.find(m => m.id === e.payer)?.name || '成員';
+      const dateObj = TRIP_DATES.find(d => d.id === e.date);
+      const isEditing = editingExpenseId === e.id;
+
+      if (isEditing) {
+        return `
+          <div class="tl-card" style="margin-bottom:10px;border-color:var(--teal-main);">
+            <div style="font-size:13px;font-weight:900;color:var(--teal-main);margin-bottom:8px;">✏️ 修改記帳記錄</div>
+            <div class="exp-edit-grid">
+              <div>
+                <label class="field-lbl">項目 / 備註</label>
+                <input id="edit_exp_note_${e.id}" class="exp-edit-input" value="${e.note}" />
+              </div>
+              <div>
+                <label class="field-lbl">金額</label>
+                <input id="edit_exp_amount_${e.id}" type="number" step="any" class="exp-edit-input" value="${e.amount}" />
+              </div>
+              <div>
+                <label class="field-lbl">貨幣</label>
+                <select id="edit_exp_curr_${e.id}" class="exp-edit-select">
+                  <option value="JPY" ${e.currency === 'JPY' ? 'selected' : ''}>JPY</option>
+                  <option value="HKD" ${e.currency === 'HKD' ? 'selected' : ''}>HKD</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">日期</label>
+                <select id="edit_exp_date_${e.id}" class="exp-edit-select">
+                  ${TRIP_DATES.map(d => `<option value="${d.id}" ${d.id === e.date ? 'selected' : ''}>${d.short} (${d.day})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">記帳人</label>
+                <select id="edit_exp_payer_${e.id}" class="exp-edit-select">
+                  ${state.members.map(m => `<option value="${m.id}" ${m.id === e.payer ? 'selected' : ''}>${m.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">支付方式</label>
+                <select id="edit_exp_pay_${e.id}" class="exp-edit-select">
+                  ${PAY_METHODS.map(pm => `<option value="${pm}" ${pm === e.payMethod ? 'selected' : ''}>${pm}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="field-lbl">地點 (選填)</label>
+              <input id="edit_exp_place_${e.id}" class="exp-edit-input" value="${e.place || ''}" placeholder="例如：便利店" />
+            </div>
+            <label class="field-lbl">分賬人</label>
+            <div class="member-chips">
+              ${state.members.map(m => {
+                const active = editSplitTemp.includes(m.id);
+                return `
+                  <div class="m-chip ${active ? 'active' : ''}" onclick="toggleEditSplitMember('${m.id}')">
+                    <img src="${m.avatar}" alt=""><span>${m.name}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="exp-actions">
+              <button class="exp-mini-btn" onclick="cancelEditExpense()">取消</button>
+              <button class="exp-mini-btn edit" onclick="confirmEditExpense('${e.id}')">儲存修改</button>
+            </div>
+          </div>
+        `;
+      }
+
       return `
         <div class="tl-card" style="margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
               <div style="font-size:15px;font-weight:900;">${e.note} <span style="font-size:11px;font-weight:500;color:var(--brown-mid);">(${e.payMethod})</span></div>
-              <div style="font-size:11px;color:var(--brown-mid);margin-top:2px;">${payer} 先付 · ${e.splitWith.length}人分帳 ${e.place ? '· 📍' + e.place : ''}</div>
+              <div style="font-size:11px;color:var(--brown-mid);margin-top:2px;">${dateObj ? dateObj.short + ' · ' : ''}${payer} 先付 · ${(e.splitWith || []).length}人分帳 ${e.place ? '· 📍' + e.place : ''}</div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:16px;font-weight:900;color:var(--teal-main);">${e.currency} ${e.amount}</div>
               <div style="font-size:11px;color:var(--brown-mid);">≈ HK$ ${e.hkdAmount.toFixed(1)}</div>
             </div>
           </div>
+          <div class="exp-actions">
+            <button class="exp-mini-btn edit" onclick="startEditExpense('${e.id}')">✏️ 修改</button>
+            <button class="exp-mini-btn del" onclick="deleteExpense('${e.id}')">🗑️ 移除</button>
+          </div>
         </div>
       `;
     }).join('');
   }
 
-  // ====== 4. 準備清單邏輯 (行李 vs 想買徹底分離) ======
+  // ====== 4. 準備清單邏輯 ======
   function switchPrepSub(sub) {
     prepSubTab = sub;
     editingCategories = {};
@@ -1594,7 +1791,7 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     const list = prepSubTab === 'luggage' ? state.luggageCategories : state.buyCategories;
     if (!list.includes(catName)) {
       list.push(catName);
-      editingCategories[catName] = true; // 自動打開編輯模式方便直接入分項
+      editingCategories[catName] = true;
       saveState();
       renderPrepPage();
     }
@@ -1605,7 +1802,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
     const container = document.getElementById('prepListsContainer');
 
     if (prepSubTab === 'luggage') {
-      // 【行李模式】：顯示全部 + 所有成員
       filterWrap.style.display = 'flex';
       filterWrap.innerHTML = `
         <div class="f-pill ${prepMemberFilter === 'ALL' ? 'active' : ''}" onclick="prepMemberFilter='ALL';renderPrepPage();">全部</div>
@@ -1636,7 +1832,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
               const count = validChecked.length;
 
               if (isAllMode) {
-                // 全部視角：唔可以點擊打剔，只顯示總進度 X/5；編輯模式先可以刪除/新增分項
                 const isAllDone = totalMembers > 0 && count >= totalMembers;
                 return `
                   <div class="prep-item ${isAllDone ? 'done' : ''}">
@@ -1651,7 +1846,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
                   </div>
                 `;
               } else {
-                // 個別成員視角：直接用清楚嘅 Tick Box 俾佢自己剔返！
                 const isMyDone = validChecked.includes(prepMemberFilter);
                 return `
                   <div class="prep-item ${isMyDone ? 'done' : ''}" onclick="toggleIndividualLuggage('${item.id}', '${prepMemberFilter}')" style="cursor:pointer;">
@@ -1676,7 +1870,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
       }).join('');
 
     } else {
-      // 【想買模式】：唔顯示所有成員列，唔用 2/5，直接用單一 Tick Box + 編輯新增分項
       filterWrap.style.display = 'none';
       const items = state.prepItems.filter(i => i.tab === 'buy');
 
@@ -1750,7 +1943,6 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
 
   function toggleEditMember(memberId) {
     if (editingMemberId === memberId) {
-      // 儲存修改
       const input = document.getElementById('edit_name_' + memberId);
       const m = state.members.find(x => x.id === memberId);
       if (m && input && input.value.trim()) {
@@ -1875,6 +2067,8 @@ let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_ST
   }
 
   renderAll();
+  pullRemoteState(true);
+  setInterval(() => pullRemoteState(false), 10000);
   updateCountdown();
   setInterval(updateCountdown, 60000);
   fetchOsakaWeather();
