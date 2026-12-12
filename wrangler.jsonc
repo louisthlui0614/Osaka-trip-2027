@@ -9,5 +9,12 @@
   "assets": {
     "directory": "Osaka-trip-2027",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "osaka-trip-db",
+      "database_id": "c748c904-011a-4573-90d7-94eb6f4ee70f"
+    }
+  ]
 }
