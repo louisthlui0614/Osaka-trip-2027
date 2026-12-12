@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS trip_state (
+  trip_id TEXT PRIMARY KEY,
+  payload TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+INSERT OR IGNORE INTO trip_state (trip_id, payload, updated_at)
+VALUES ('osaka-2027', '{}', '2026-12-13T00:00:00.000Z');
