@@ -174,14 +174,66 @@
       color: #FFFFFF;
     }
 
-    /* 首頁：天氣卡 */
+    /* ====== 首頁：天氣卡（支援「今日即時城市景」vs「非今日純色預計天氣」） ====== */
     .weather-card {
+      position: relative;
       background-color: var(--brown-dark);
       color: #FFFFFF;
       border-radius: 22px;
       padding: 16px 18px;
       margin-bottom: 14px;
       box-shadow: 0 6px 14px rgba(101, 78, 62, 0.18);
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .weather-card.live-city-mode {
+      background-color: #2B241E;
+      background-image: url('https://images.unsplash.com/photo-1590233230532-9b2645660398?w=900&q=80&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .weather-live-video-wrap {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .weather-card.live-city-mode.has-live-video .weather-live-video-wrap {
+      display: block;
+    }
+
+    .weather-live-video-wrap iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 170%;
+      height: 170%;
+      transform: translate(-50%, -50%);
+      border: 0;
+      opacity: 0.78;
+    }
+
+    .weather-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(22, 18, 14, 0.42) 0%, rgba(22, 18, 14, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .weather-card.live-city-mode .weather-overlay {
+      display: block;
+    }
+
+    .weather-content {
+      position: relative;
+      z-index: 2;
     }
 
     .weather-top {
@@ -189,13 +241,34 @@
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
-    .weather-loc { font-size: 12px; font-weight: 700; opacity: 0.9; display: flex; align-items: center; gap: 4px; }
-    .weather-desc { font-size: 21px; font-weight: 900; margin-top: 2px; letter-spacing: 1px; }
-    .weather-temp-box { text-align: right; }
+    .weather-loc {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.95;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cam-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weather-desc { font-size: 22px; font-weight: 900; margin-top: 3px; letter-spacing: 1px; }
+    .weather-temp-box { text-align: right; flex-shrink: 0; }
     .weather-temp { font-size: 32px; font-weight: 900; line-height: 1; }
-    .weather-range { font-size: 11px; font-weight: 700; opacity: 0.85; margin-top: 3px; }
+    .weather-range { font-size: 11px; font-weight: 700; opacity: 0.88; margin-top: 3px; }
 
     .weather-metrics {
       display: grid;
@@ -205,13 +278,21 @@
 
     .w-metric {
       background: rgba(255, 255, 255, 0.16);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 10px 6px;
       text-align: center;
+      transition: background 0.25s ease, backdrop-filter 0.25s ease;
+    }
+
+    .weather-card.live-city-mode .w-metric {
+      background: rgba(235, 232, 226, 0.26);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .w-metric-val { font-size: 13px; font-weight: 700; margin: 4px 0 2px; }
-    .w-metric-lbl { font-size: 10px; opacity: 0.85; }
+    .w-metric-lbl { font-size: 10px; opacity: 0.9; }
 
     /* 首頁：倒數卡 */
     .countdown-card {
@@ -917,32 +998,40 @@
     <div class="section-label">📅 行程日期</div>
     <div class="date-strip" id="homeDateStrip"></div>
 
-    <div class="weather-card">
-      <div class="weather-top">
-        <div>
-          <div class="weather-loc">📍 Osaka City <span id="weatherStatus" style="font-size:10px;opacity:0.7;">(即時)</span></div>
-          <div class="weather-desc" id="wDesc">晴朗無雲</div>
+    <div class="weather-card" id="weatherCard">
+      <div class="weather-live-video-wrap" id="weatherLiveVideoWrap"></div>
+      <div class="weather-overlay"></div>
+      <div class="weather-content">
+        <div class="weather-top">
+          <div>
+            <div class="weather-loc">
+              <span>📍 Osaka City</span>
+              <span id="weatherModeBadge" style="font-size:10px;opacity:0.85;">(今日即時)</span>
+              <button class="cam-btn" id="camSettingBtn" onclick="setLiveCamUrl()" title="設定城市直播連結">🎥 直播景</button>
+            </div>
+            <div class="weather-desc" id="wDesc">晴朗無雲</div>
+          </div>
+          <div class="weather-temp-box">
+            <div class="weather-temp" id="wTemp">13°</div>
+            <div class="weather-range" id="wRange">5°/13°</div>
+          </div>
         </div>
-        <div class="weather-temp-box">
-          <div class="weather-temp" id="wTemp">13°</div>
-          <div class="weather-range" id="wRange">5°/13°</div>
-        </div>
-      </div>
-      <div class="weather-metrics">
-        <div class="w-metric">
-          <div>☂️</div>
-          <div class="w-metric-val" id="wRain">0%</div>
-          <div class="w-metric-lbl">降雨機率</div>
-        </div>
-        <div class="w-metric">
-          <div>🌬️</div>
-          <div class="w-metric-val" id="wWind">2級</div>
-          <div class="w-metric-lbl">風力</div>
-        </div>
-        <div class="w-metric">
-          <div>🌅</div>
-          <div class="w-metric-val" id="wSun">06:55/17:05</div>
-          <div class="w-metric-lbl">日出/日落</div>
+        <div class="weather-metrics">
+          <div class="w-metric">
+            <div>☂️</div>
+            <div class="w-metric-val" id="wRain">0%</div>
+            <div class="w-metric-lbl">降雨機率</div>
+          </div>
+          <div class="w-metric">
+            <div>🌬️</div>
+            <div class="w-metric-val" id="wWind">2級</div>
+            <div class="w-metric-lbl">風力</div>
+          </div>
+          <div class="w-metric">
+            <div>🌅</div>
+            <div class="w-metric-val" id="wSun">06:55/17:05</div>
+            <div class="w-metric-lbl">日出/日落</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1169,6 +1258,7 @@
     expenses: [],
     luggageCategories: ['重要證件與財務', '衣物', '電子與充電設備'],
     buyCategories: ['藥妝與手信', '服飾與波鞋', '電器與雜貨'],
+    liveCamUrl: '',
     prepItems: [
       { id: 'i1', tab: 'luggage', cat: '重要證件與財務', text: '特區護照（有效期 6 個月以上）', checkedBy: ['m1','m2','m3','m4','m5'] },
       { id: 'i2', tab: 'luggage', cat: '重要證件與財務', text: '特區護照副本', checkedBy: ['m1','m2','m3','m4'] },
@@ -1188,9 +1278,11 @@
   let state = JSON.parse(localStorage.getItem('osaka_trip_2027_v2')) || DEFAULT_STATE;
   if (!state.luggageCategories) state.luggageCategories = DEFAULT_STATE.luggageCategories;
   if (!state.buyCategories) state.buyCategories = DEFAULT_STATE.buyCategories;
+  if (typeof state.liveCamUrl !== 'string') state.liveCamUrl = '';
 
   let lastUpdatedAt = null;
   let isSyncing = false;
+  let weatherCache = { current: null, dailyByDate: {} };
 
   function isUserEditingInput() {
     const active = document.activeElement;
@@ -1214,7 +1306,6 @@
         if (data.updatedAt) lastUpdatedAt = data.updatedAt;
       }
     } catch (e) {
-      // 本機預覽或離線時會先留喺 localStorage
     } finally {
       isSyncing = false;
     }
@@ -1231,7 +1322,8 @@
           ...DEFAULT_STATE,
           ...data.state,
           luggageCategories: data.state.luggageCategories || DEFAULT_STATE.luggageCategories,
-          buyCategories: data.state.buyCategories || DEFAULT_STATE.buyCategories
+          buyCategories: data.state.buyCategories || DEFAULT_STATE.buyCategories,
+          liveCamUrl: typeof data.state.liveCamUrl === 'string' ? data.state.liveCamUrl : ''
         };
         localStorage.setItem('osaka_trip_2027_v2', JSON.stringify(state));
         if (forceRender || (!isUserEditingInput() && !editingExpenseId)) {
@@ -1239,7 +1331,6 @@
         }
       }
     } catch (e) {
-      // 本機單檔測試時略過
     }
   }
 
@@ -1275,6 +1366,115 @@
   }
 
   // ====== 1. 首頁邏輯 ======
+  function getTodayTokyoIsoDate() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const y = parts.find(p => p.type === 'year')?.value;
+    const m = parts.find(p => p.type === 'month')?.value;
+    const d = parts.find(p => p.type === 'day')?.value;
+    return `${y}-${m}-${d}`;
+  }
+
+  function mapWeatherCodeText(code) {
+    if (code === 0) return '晴朗無雲';
+    if (code >= 1 && code <= 3) return '多雲時晴';
+    if (code >= 45 && code <= 48) return '薄霧微涼';
+    if (code >= 51 && code <= 67) return '陣雨綿綿';
+    if (code >= 71 && code <= 77) return '飄雪微寒';
+    if (code >= 80 && code <= 82) return '間歇陣雨';
+    if (code >= 95) return '雷雨交加';
+    return '晴朗無雲';
+  }
+
+  function extractYouTubeId(url) {
+    if (!url) return '';
+    const match = url.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return match ? match[1] : '';
+  }
+
+  function setLiveCamUrl() {
+    const input = prompt(
+      '貼入 YouTube 大阪直播連結（留空則使用預設城市夜景相片）：',
+      state.liveCamUrl || ''
+    );
+    if (input === null) return;
+    state.liveCamUrl = input.trim();
+    saveState();
+    renderWeatherForSelectedDate();
+  }
+
+  function renderWeatherForSelectedDate() {
+    const card = document.getElementById('weatherCard');
+    const videoWrap = document.getElementById('weatherLiveVideoWrap');
+    const badge = document.getElementById('weatherModeBadge');
+    const camBtn = document.getElementById('camSettingBtn');
+    const todayIso = getTodayTokyoIsoDate();
+    const isTodaySelected = selectedHomeDate === todayIso;
+
+    if (isTodaySelected) {
+      card.classList.add('live-city-mode');
+      badge.textContent = '(今日即時城市景)';
+      camBtn.style.display = 'inline-block';
+
+      const ytId = extractYouTubeId(state.liveCamUrl);
+      if (ytId) {
+        card.classList.add('has-live-video');
+        videoWrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${ytId}&modestbranding=1" allow="autoplay; encrypted-media"></iframe>`;
+      } else {
+        card.classList.remove('has-live-video');
+        videoWrap.innerHTML = '';
+      }
+    } else {
+      card.classList.remove('live-city-mode');
+      card.classList.remove('has-live-video');
+      videoWrap.innerHTML = '';
+      const dateObj = TRIP_DATES.find(d => d.id === selectedHomeDate);
+      badge.textContent = `(${dateObj ? dateObj.short : selectedHomeDate} 預計)`;
+      camBtn.style.display = 'none';
+    }
+
+    const daily = weatherCache.dailyByDate[selectedHomeDate];
+    if (isTodaySelected && weatherCache.current) {
+      const cur = weatherCache.current;
+      const temp = Math.round(cur.temperature_2m);
+      const maxT = daily ? Math.round(daily.maxT) : temp;
+      const minT = daily ? Math.round(daily.minT) : temp;
+      const rain = daily ? daily.rain : 0;
+      const windLvl = Math.max(1, Math.min(8, Math.round((cur.wind_speed_10m || 0) / 6)));
+      const sunText = daily ? `${daily.sunrise}/${daily.sunset}` : '06:55/17:05';
+
+      document.getElementById('wTemp').textContent = `${temp}°`;
+      document.getElementById('wRange').textContent = `${minT}°/${maxT}°`;
+      document.getElementById('wDesc').textContent = mapWeatherCodeText(cur.weather_code);
+      document.getElementById('wRain').textContent = `${rain}%`;
+      document.getElementById('wWind').textContent = `${windLvl}級`;
+      document.getElementById('wSun').textContent = sunText;
+    } else if (daily) {
+      const midTemp = Math.round((daily.maxT + daily.minT) / 2);
+      document.getElementById('wTemp').textContent = `${midTemp}°`;
+      document.getElementById('wRange').textContent = `${Math.round(daily.minT)}°/${Math.round(daily.maxT)}°`;
+      document.getElementById('wDesc').textContent = mapWeatherCodeText(daily.code);
+      document.getElementById('wRain').textContent = `${daily.rain}%`;
+      document.getElementById('wWind').textContent = `${daily.windLvl}級`;
+      document.getElementById('wSun').textContent = `${daily.sunrise}/${daily.sunset}`;
+    } else {
+      // 超出即時預報範圍時顯示大阪一月冬季氣候預計
+      const idx = Math.max(0, TRIP_DATES.findIndex(d => d.id === selectedHomeDate));
+      const estMax = 10 + (idx % 2);
+      const estMin = 4 + (idx % 2);
+      document.getElementById('wTemp').textContent = `${Math.round((estMax + estMin) / 2)}°`;
+      document.getElementById('wRange').textContent = `${estMin}°/${estMax}°`;
+      document.getElementById('wDesc').textContent = idx % 2 === 0 ? '晴朗無雲' : '多雲時晴';
+      document.getElementById('wRain').textContent = idx === 2 ? '20%' : '10%';
+      document.getElementById('wWind').textContent = '2級';
+      document.getElementById('wSun').textContent = '07:05/17:02';
+    }
+  }
+
   function renderHome() {
     const strip = document.getElementById('homeDateStrip');
     strip.innerHTML = TRIP_DATES.map(d => `
@@ -1284,6 +1484,8 @@
         <span class="d-week">${d.week}</span>
       </div>
     `).join('');
+
+    renderWeatherForSelectedDate();
 
     const dayPlans = state.plans
       .filter(p => p.date === selectedHomeDate)
@@ -1335,31 +1537,30 @@
 
   async function fetchOsakaWeather() {
     try {
-      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FTokyo');
+      const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=34.6937&longitude=135.5023&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&timezone=Asia%2FTokyo');
       const data = await res.json();
-      if (data && data.current) {
-        const temp = Math.round(data.current.temperature_2m);
-        const maxT = Math.round(data.daily.temperature_2m_max[0]);
-        const minT = Math.round(data.daily.temperature_2m_min[0]);
-        const rain = data.daily.precipitation_probability_max[0] ?? 0;
-        const windLvl = Math.max(1, Math.min(8, Math.round(data.current.wind_speed_10m / 6)));
-        const sunrise = data.daily.sunrise[0].split('T')[1];
-        const sunset = data.daily.sunset[0].split('T')[1];
-        const code = data.current.weather_code;
-        let desc = '晴朗無雲';
-        if (code >= 1 && code <= 3) desc = '多雲時晴';
-        else if (code >= 45 && code <= 48) desc = '薄霧微涼';
-        else if (code >= 51) desc = '陣雨綿綿';
-
-        document.getElementById('wTemp').textContent = `${temp}°`;
-        document.getElementById('wRange').textContent = `${minT}°/${maxT}°`;
-        document.getElementById('wDesc').textContent = desc;
-        document.getElementById('wRain').textContent = `${rain}%`;
-        document.getElementById('wWind').textContent = `${windLvl}級`;
-        document.getElementById('wSun').textContent = `${sunrise}/${sunset}`;
+      if (data) {
+        weatherCache.current = data.current || null;
+        if (data.daily && Array.isArray(data.daily.time)) {
+          const map = {};
+          data.daily.time.forEach((isoDate, i) => {
+            const maxWind = data.daily.wind_speed_10m_max?.[i] ?? 12;
+            map[isoDate] = {
+              code: data.daily.weather_code?.[i] ?? 0,
+              maxT: data.daily.temperature_2m_max?.[i] ?? 13,
+              minT: data.daily.temperature_2m_min?.[i] ?? 5,
+              rain: data.daily.precipitation_probability_max?.[i] ?? 0,
+              windLvl: Math.max(1, Math.min(8, Math.round(maxWind / 6))),
+              sunrise: (data.daily.sunrise?.[i] || 'T06:55').split('T')[1],
+              sunset: (data.daily.sunset?.[i] || 'T17:05').split('T')[1]
+            };
+          });
+          weatherCache.dailyByDate = map;
+        }
+        renderWeatherForSelectedDate();
       }
     } catch (e) {
-      document.getElementById('weatherStatus').textContent = '(離線預設)';
+      renderWeatherForSelectedDate();
     }
   }
 
