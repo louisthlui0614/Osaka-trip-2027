@@ -398,11 +398,51 @@
       position: relative;
     }
 
-    .tl-time { font-size: 12px; font-weight: 700; color: var(--brown-mid); }
-    .tl-title { font-size: 20px; font-weight: 900; color: var(--brown-dark); margin: 2px 0 6px; }
-    .tl-loc { font-size: 12px; font-weight: 700; color: var(--brown-mid); display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+    .tl-time { font-size: 12px; font-weight: 700; color: var(--brown-mid); padding-right: 54px; }
+    .tl-title { font-size: 20px; font-weight: 900; color: var(--brown-dark); margin: 2px 0 6px; padding-right: 54px; }
+    .tl-loc { font-size: 12px; font-weight: 700; color: var(--teal-main); display: inline-flex; align-items: center; gap: 4px; text-decoration: none; margin-top: 2px; }
     .tl-loc span { text-decoration: underline; }
-    .tl-del { position: absolute; right: 12px; top: 12px; background: none; border: none; color: var(--brown-light); font-size: 14px; cursor: pointer; }
+
+    .tl-note-box {
+      margin-top: 7px;
+      background: var(--input-bg);
+      border-left: 3px solid var(--orange-accent);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brown-dark);
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .tl-card-actions {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tl-icon-btn {
+      background: var(--input-bg);
+      border: 1px solid #E2D9C8;
+      color: var(--brown-dark);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tl-icon-btn.del {
+      background: transparent;
+      border-color: transparent;
+      color: var(--brown-light);
+      font-size: 14px;
+      padding: 2px 6px;
+    }
 
     /* 通用表單卡片 */
     .form-card {
@@ -448,8 +488,27 @@
 
     .pill-input::placeholder { color: var(--brown-light); font-weight: 500; }
 
+    .textarea-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1.5px solid #E2D9C8;
+      border-radius: 16px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brown-dark);
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+      min-height: 58px;
+      margin-bottom: 6px;
+    }
+
+    .textarea-input::placeholder { color: var(--brown-light); font-weight: 500; }
+
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+    .grid-2-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .action-btn-white {
       width: 100%;
@@ -569,10 +628,65 @@
     .m-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
     .m-chip.active { border-color: var(--teal-main); background: var(--teal-tint); }
 
+    /* 記帳明細：找數狀態膠囊 */
+    .settle-chips-wrap {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed #E5DEC9;
+    }
+
+    .settle-chips-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--brown-mid);
+      margin-bottom: 5px;
+    }
+
+    .settle-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .settle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px 3px 4px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1.5px solid #E2D9C8;
+      background: var(--input-bg);
+      color: var(--brown-mid);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .settle-pill img {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .settle-pill.payer {
+      border-color: #D7CEBE;
+      background: #EFEAE0;
+      color: var(--brown-dark);
+      cursor: default;
+    }
+
+    .settle-pill.settled {
+      border-color: var(--teal-main);
+      background: var(--teal-tint);
+      color: var(--teal-main);
+    }
+
     .exp-actions {
       display: flex;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 9px;
       padding-top: 8px;
       border-top: 1px dashed #E5DEC9;
       justify-content: flex-end;
@@ -599,12 +713,6 @@
       border-color: #F3C4C7;
       background: #FFF4F5;
       color: var(--coral-accent);
-    }
-
-    .exp-edit-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1.5px dashed var(--teal-soft);
     }
 
     .exp-edit-grid {
@@ -975,7 +1083,7 @@
     .nav-btn.active { color: var(--teal-main); }
 
     @media print {
-      .top-header, .bottom-nav, .form-card, .action-btn-white, .date-strip, .section-label { display: none !important; }
+      .top-header, .bottom-nav, .form-card, .action-btn-white, .date-strip, .section-label, .tl-card-actions { display: none !important; }
       .app-shell { box-shadow: none; max-width: 100%; }
       .page-section { display: block !important; }
       #page-home, #page-expense, #page-prep, #page-members { display: none !important; }
@@ -1063,25 +1171,32 @@
     <div class="form-card">
       <div class="form-card-title">加入行程</div>
       <label class="field-lbl">活動名稱</label>
-      <input type="text" id="planTitle" class="pill-input" placeholder="例如：辦理入住酒店" />
+      <input type="text" id="planTitle" class="pill-input" placeholder="例如：行心齋橋 / 辦理入住酒店" />
 
-      <label class="field-lbl">日期</label>
-      <select id="planDate" class="pill-input"></select>
+      <div class="grid-2-equal">
+        <div>
+          <label class="field-lbl">日期</label>
+          <select id="planDate" class="pill-input"></select>
+        </div>
+        <div>
+          <label class="field-lbl">地點 (自動連 Google Map)</label>
+          <input type="text" id="planLoc" class="pill-input" placeholder="例如：心齋橋筋商店街" />
+        </div>
+      </div>
 
-      <div class="grid-3">
+      <div class="grid-2-equal">
         <div>
           <label class="field-lbl">開始時間</label>
-          <input type="time" id="planStart" class="pill-input" value="09:00" style="padding:9px 8px;font-size:13px;" />
+          <input type="time" id="planStart" class="pill-input" value="09:00" style="padding:9px 12px;font-size:13px;" />
         </div>
         <div>
           <label class="field-lbl">結束時間</label>
-          <input type="time" id="planEnd" class="pill-input" value="10:30" style="padding:9px 8px;font-size:13px;" />
-        </div>
-        <div>
-          <label class="field-lbl">備註 / 地址 / 參考</label>
-          <input type="text" id="planLoc" class="pill-input" placeholder="選填" style="padding:9px 10px;font-size:13px;" />
+          <input type="time" id="planEnd" class="pill-input" value="10:30" style="padding:9px 12px;font-size:13px;" />
         </div>
       </div>
+
+      <label class="field-lbl">備註 (純文字，例如：邊間店有必買手信、預約編號)</label>
+      <textarea id="planNote" class="textarea-input" placeholder="例如：必買松本清眼藥水、PABLO 芝士撻"></textarea>
     </div>
 
     <button class="action-btn-white" onclick="addPlanItem()">➕ 加入行程</button>
@@ -1249,11 +1364,11 @@
       { id: 'm5', name: '成員 5', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop' }
     ],
     plans: [
-      { id: 'p1', date: '2027-01-02', start: '08:30', end: '12:55', title: '飛機起飛', location: '香港國際機場' },
-      { id: 'p2', date: '2027-01-02', start: '13:40', end: '14:30', title: '抵達大阪', location: '關西國際機場' },
-      { id: 'p3', date: '2027-01-02', start: '16:00', end: '17:00', title: '難波酒店 Check-in', location: '難波道頓堀酒店' },
-      { id: 'p4', date: '2027-01-03', start: '10:00', end: '13:00', title: '大阪城公園散步', location: '大阪城天守閣' },
-      { id: 'p5', date: '2027-01-04', start: '09:00', end: '20:00', title: '日本環球影城 USJ', location: 'Universal Studios Japan' }
+      { id: 'p1', date: '2027-01-02', start: '08:30', end: '12:55', title: '飛機起飛', location: '香港國際機場', note: '起飛前 2.5 小時到機場寄艙' },
+      { id: 'p2', date: '2027-01-02', start: '13:40', end: '14:30', title: '抵達大阪', location: '關西國際機場', note: '領取行李及換領南海電鐵車票' },
+      { id: 'p3', date: '2027-01-02', start: '16:00', end: '17:00', title: '難波酒店 Check-in', location: '難波道頓堀酒店', note: '' },
+      { id: 'p4', date: '2027-01-03', start: '10:00', end: '13:00', title: '大阪城公園散步', location: '大阪城天守閣', note: '' },
+      { id: 'p5', date: '2027-01-04', start: '09:00', end: '20:00', title: '日本環球影城 USJ', location: 'Universal Studios Japan', note: '記得一入場先抽任天堂園區整理券！' }
     ],
     expenses: [],
     luggageCategories: ['重要證件與財務', '衣物', '電子與充電設備'],
@@ -1283,6 +1398,14 @@
   let lastUpdatedAt = null;
   let isSyncing = false;
   let weatherCache = { current: null, dailyByDate: {} };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function isUserEditingInput() {
     const active = document.activeElement;
@@ -1326,7 +1449,7 @@
           liveCamUrl: typeof data.state.liveCamUrl === 'string' ? data.state.liveCamUrl : ''
         };
         localStorage.setItem('osaka_trip_2027_v2', JSON.stringify(state));
-        if (forceRender || (!isUserEditingInput() && !editingExpenseId)) {
+        if (forceRender || (!isUserEditingInput() && !editingExpenseId && !editingPlanId)) {
           renderAll();
         }
       }
@@ -1336,6 +1459,7 @@
 
   let selectedHomeDate = '2027-01-02';
   let selectedPlanFilter = 'ALL';
+  let editingPlanId = null;
   let countdownMode = 'depart';
   let currentCurrency = 'JPY';
   let jpyToHkdRate = 0.052;
@@ -1362,7 +1486,7 @@
   // ====== 頂部頭像同步 ======
   function renderHeaderAvatars() {
     const container = document.getElementById('headerAvatars');
-    container.innerHTML = state.members.map(m => `<img src="${m.avatar}" alt="${m.name}" title="${m.name}">`).join('');
+    container.innerHTML = state.members.map(m => `<img src="${m.avatar}" alt="${escapeHtml(m.name)}" title="${escapeHtml(m.name)}">`).join('');
   }
 
   // ====== 1. 首頁邏輯 ======
@@ -1462,7 +1586,6 @@
       document.getElementById('wWind').textContent = `${daily.windLvl}級`;
       document.getElementById('wSun').textContent = `${daily.sunrise}/${daily.sunset}`;
     } else {
-      // 超出即時預報範圍時顯示大阪一月冬季氣候預計
       const idx = Math.max(0, TRIP_DATES.findIndex(d => d.id === selectedHomeDate));
       const estMax = 10 + (idx % 2);
       const estMin = 4 + (idx % 2);
@@ -1501,9 +1624,10 @@
       <div class="tl-item">
         <div class="tl-dot"></div>
         <div class="tl-card">
-          <div class="tl-time">${p.start}${p.end ? ' - ' + p.end : ''}</div>
-          <div class="tl-title">${p.title}</div>
-          ${p.location ? `<a class="tl-loc" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location + ' 大阪')}" target="_blank">📍 <span>${p.location} (Google Map)</span></a>` : ''}
+          <div class="tl-time" style="padding-right:0;">${p.start}${p.end ? ' - ' + p.end : ''}</div>
+          <div class="tl-title" style="padding-right:0;">${escapeHtml(p.title)}</div>
+          ${p.location ? `<a class="tl-loc" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location + ' 大阪')}" target="_blank">📍 <span>${escapeHtml(p.location)} (Google Map)</span></a>` : ''}
+          ${p.note ? `<div class="tl-note-box">📝 ${escapeHtml(p.note)}</div>` : ''}
         </div>
       </div>
     `).join('');
@@ -1564,7 +1688,35 @@
     }
   }
 
-  // ====== 2. 行程頁邏輯 ======
+  // ====== 2. 行程頁邏輯（分開地點與備註，並支援編輯） ======
+  function startEditPlan(id) {
+    editingPlanId = id;
+    renderPlanPage();
+  }
+
+  function cancelEditPlan() {
+    editingPlanId = null;
+    renderPlanPage();
+  }
+
+  function confirmEditPlan(id) {
+    const plan = state.plans.find(p => p.id === id);
+    if (!plan) return;
+    const title = document.getElementById('edit_plan_title_' + id).value.trim();
+    if (!title) return alert('活動名稱唔可以留空！');
+    plan.title = title;
+    plan.date = document.getElementById('edit_plan_date_' + id).value;
+    plan.start = document.getElementById('edit_plan_start_' + id).value || '09:00';
+    plan.end = document.getElementById('edit_plan_end_' + id).value || '';
+    plan.location = document.getElementById('edit_plan_loc_' + id).value.trim();
+    plan.note = document.getElementById('edit_plan_note_' + id).value.trim();
+
+    editingPlanId = null;
+    saveState();
+    renderPlanPage();
+    renderHome();
+  }
+
   function renderPlanPage() {
     const dateSel = document.getElementById('planDate');
     if (dateSel.options.length === 0) {
@@ -1592,14 +1744,59 @@
       const dateObj = TRIP_DATES.find(d => d.id === p.date);
       const showDateHeader = p.date !== lastDate;
       lastDate = p.date;
+      const isEditing = editingPlanId === p.id;
+
+      if (isEditing) {
+        return `
+          <div class="tl-item">
+            ${showDateHeader ? `<div class="tl-date-badge">${dateObj ? dateObj.short : ''}</div>` : `<div class="tl-dot"></div>`}
+            <div class="tl-card" style="border-color:var(--teal-main);">
+              <div style="font-size:13px;font-weight:900;color:var(--teal-main);margin-bottom:8px;">✏️ 編輯行程 & 補充備註</div>
+              <label class="field-lbl">活動名稱</label>
+              <input id="edit_plan_title_${p.id}" class="exp-edit-input" style="margin-bottom:8px;" value="${escapeHtml(p.title)}" />
+              <div class="exp-edit-grid">
+                <div>
+                  <label class="field-lbl">日期</label>
+                  <select id="edit_plan_date_${p.id}" class="exp-edit-select">
+                    ${TRIP_DATES.map(d => `<option value="${d.id}" ${d.id === p.date ? 'selected' : ''}>${d.short} (${d.day})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-lbl">地點 (Google Map)</label>
+                  <input id="edit_plan_loc_${p.id}" class="exp-edit-input" value="${escapeHtml(p.location || '')}" placeholder="例如：心齋橋" />
+                </div>
+                <div>
+                  <label class="field-lbl">開始時間</label>
+                  <input id="edit_plan_start_${p.id}" type="time" class="exp-edit-input" value="${p.start || '09:00'}" />
+                </div>
+                <div>
+                  <label class="field-lbl">結束時間</label>
+                  <input id="edit_plan_end_${p.id}" type="time" class="exp-edit-input" value="${p.end || ''}" />
+                </div>
+              </div>
+              <label class="field-lbl">備註 (純文字，例如：必買手信 / 注意事項)</label>
+              <textarea id="edit_plan_note_${p.id}" class="textarea-input" placeholder="寫低喺呢度必買嘅嘢或注意事項...">${escapeHtml(p.note || '')}</textarea>
+              <div class="exp-actions">
+                <button class="exp-mini-btn" onclick="cancelEditPlan()">取消</button>
+                <button class="exp-mini-btn edit" onclick="confirmEditPlan('${p.id}')">儲存行程</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       return `
         <div class="tl-item">
           ${showDateHeader ? `<div class="tl-date-badge">${dateObj ? dateObj.short : ''}</div>` : `<div class="tl-dot"></div>`}
           <div class="tl-card">
-            <button class="tl-del" onclick="deletePlan('${p.id}')" title="刪除">✕</button>
+            <div class="tl-card-actions">
+              <button class="tl-icon-btn" onclick="startEditPlan('${p.id}')" title="編輯行程或備註">✏️ 編輯</button>
+              <button class="tl-icon-btn del" onclick="deletePlan('${p.id}')" title="刪除">✕</button>
+            </div>
             <div class="tl-time">${p.start}${p.end ? ' - ' + p.end : ''}</div>
-            <div class="tl-title">${p.title}</div>
-            ${p.location ? `<a class="tl-loc" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location + ' 大阪')}" target="_blank">📍 <span>${p.location} (Google Map)</span></a>` : ''}
+            <div class="tl-title">${escapeHtml(p.title)}</div>
+            ${p.location ? `<a class="tl-loc" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.location + ' 大阪')}" target="_blank">📍 <span>${escapeHtml(p.location)} (Google Map)</span></a>` : ''}
+            ${p.note ? `<div class="tl-note-box">📝 ${escapeHtml(p.note)}</div>` : ''}
           </div>
         </div>
       `;
@@ -1613,21 +1810,24 @@
     const start = document.getElementById('planStart').value || '09:00';
     const end = document.getElementById('planEnd').value || '';
     const location = document.getElementById('planLoc').value.trim();
+    const note = document.getElementById('planNote').value.trim();
 
-    state.plans.push({ id: 'p' + Date.now(), date, start, end, title, location });
+    state.plans.push({ id: 'p' + Date.now(), date, start, end, title, location, note });
     saveState();
     document.getElementById('planTitle').value = '';
     document.getElementById('planLoc').value = '';
+    document.getElementById('planNote').value = '';
     renderPlanPage();
   }
 
   function deletePlan(id) {
     state.plans = state.plans.filter(p => p.id !== id);
+    if (editingPlanId === id) editingPlanId = null;
     saveState();
     renderPlanPage();
   }
 
-  // ====== 3. 記帳頁邏輯（支援修改及移除） ======
+  // ====== 3. 記帳頁邏輯（支援修改、移除及一撳標記已找數） ======
   async function fetchFxRate() {
     try {
       const res = await fetch('https://open.er-api.com/v6/latest/JPY');
@@ -1645,7 +1845,7 @@
       expDate.innerHTML = TRIP_DATES.map(d => `<option value="${d.id}" ${d.id === '2027-01-04' ? 'selected' : ''}>${d.full}</option>`).join('');
     }
     const payerSel = document.getElementById('expPayer');
-    payerSel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    payerSel.innerHTML = state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
 
     const splitWrap = document.getElementById('splitMemberChips');
     splitWrap.innerHTML = state.members.map(m => {
@@ -1653,7 +1853,7 @@
       return `
         <div class="m-chip ${active ? 'active' : ''}" onclick="toggleSplitMember('${m.id}')">
           <img src="${m.avatar}" alt="">
-          <span>${m.name}</span>
+          <span>${escapeHtml(m.name)}</span>
         </div>
       `;
     }).join('');
@@ -1708,7 +1908,8 @@
       payMethod: currentPayMethod,
       place: document.getElementById('expPlace').value.trim(),
       note,
-      splitWith: [...selectedSplitMembers]
+      splitWith: [...selectedSplitMembers],
+      settledBy: []
     });
     saveState();
     document.getElementById('expAmount').value = '';
@@ -1716,6 +1917,20 @@
     document.getElementById('expNote').value = '';
     document.getElementById('expPlace').value = '';
     switchExpSub('list');
+  }
+
+  function toggleExpenseSettled(expId, memberId) {
+    const exp = state.expenses.find(e => e.id === expId);
+    if (!exp || exp.payer === memberId) return;
+    if (!Array.isArray(exp.settledBy)) exp.settledBy = [];
+
+    if (exp.settledBy.includes(memberId)) {
+      exp.settledBy = exp.settledBy.filter(id => id !== memberId);
+    } else {
+      exp.settledBy.push(memberId);
+    }
+    saveState();
+    renderExpenseRecords();
   }
 
   function startEditExpense(expId) {
@@ -1770,6 +1985,7 @@
     exp.payMethod = payMethod;
     exp.place = place;
     exp.splitWith = validSplits.length > 0 ? validSplits : [state.members[0].id];
+    exp.settledBy = (exp.settledBy || []).filter(id => exp.splitWith.includes(id) && id !== payer);
 
     editingExpenseId = null;
     editSplitTemp = [];
@@ -1805,20 +2021,28 @@
       const splits = (e.splitWith || []).filter(mid => balances[mid] !== undefined);
       const activeSplits = splits.length > 0 ? splits : state.members.map(m => m.id);
       const share = e.hkdAmount / activeSplits.length;
+      const settledList = Array.isArray(e.settledBy) ? e.settledBy : [];
+
       activeSplits.forEach(mid => {
         balances[mid] -= share;
+        // 如果該分帳人已經即時找數俾墊付人，結餘自動抵銷
+        if (mid !== e.payer && settledList.includes(mid)) {
+          balances[mid] += share;
+          if (balances[e.payer] !== undefined) balances[e.payer] -= share;
+        }
       });
     });
 
     document.getElementById('settlementSummary').innerHTML = `
-      <div class="form-card-title"><span>📊 旅費總結</span><span style="color:var(--teal-main);">HK$ ${totalHKD.toFixed(1)}</span></div>
+      <div class="form-card-title"><span>📊 旅費總結 (已扣已找數)</span><span style="color:var(--teal-main);">HK$ ${totalHKD.toFixed(1)}</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
         ${state.members.map(m => {
           const b = balances[m.id] || 0;
-          const color = b >= 0 ? 'var(--teal-main)' : 'var(--coral-accent)';
+          const color = Math.abs(b) < 0.05 ? 'var(--brown-mid)' : (b >= 0 ? 'var(--teal-main)' : 'var(--coral-accent)');
+          const dispVal = Math.abs(b) < 0.05 ? '0.0' : `${b >= 0 ? '+' : ''}${b.toFixed(1)}`;
           return `<div style="background:var(--input-bg);padding:6px 10px;border-radius:10px;display:flex;justify-content:space-between;">
-            <span>${m.name}</span>
-            <strong style="color:${color};">${b >= 0 ? '+' : ''}${b.toFixed(1)}</strong>
+            <span>${escapeHtml(m.name)}</span>
+            <strong style="color:${color};">${dispVal}</strong>
           </div>`;
         }).join('')}
       </div>
@@ -1842,7 +2066,7 @@
             <div class="exp-edit-grid">
               <div>
                 <label class="field-lbl">項目 / 備註</label>
-                <input id="edit_exp_note_${e.id}" class="exp-edit-input" value="${e.note}" />
+                <input id="edit_exp_note_${e.id}" class="exp-edit-input" value="${escapeHtml(e.note)}" />
               </div>
               <div>
                 <label class="field-lbl">金額</label>
@@ -1864,7 +2088,7 @@
               <div>
                 <label class="field-lbl">記帳人</label>
                 <select id="edit_exp_payer_${e.id}" class="exp-edit-select">
-                  ${state.members.map(m => `<option value="${m.id}" ${m.id === e.payer ? 'selected' : ''}>${m.name}</option>`).join('')}
+                  ${state.members.map(m => `<option value="${m.id}" ${m.id === e.payer ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
                 </select>
               </div>
               <div>
@@ -1876,7 +2100,7 @@
             </div>
             <div style="margin-bottom:8px;">
               <label class="field-lbl">地點 (選填)</label>
-              <input id="edit_exp_place_${e.id}" class="exp-edit-input" value="${e.place || ''}" placeholder="例如：便利店" />
+              <input id="edit_exp_place_${e.id}" class="exp-edit-input" value="${escapeHtml(e.place || '')}" placeholder="例如：便利店" />
             </div>
             <label class="field-lbl">分賬人</label>
             <div class="member-chips">
@@ -1884,7 +2108,7 @@
                 const active = editSplitTemp.includes(m.id);
                 return `
                   <div class="m-chip ${active ? 'active' : ''}" onclick="toggleEditSplitMember('${m.id}')">
-                    <img src="${m.avatar}" alt=""><span>${m.name}</span>
+                    <img src="${m.avatar}" alt=""><span>${escapeHtml(m.name)}</span>
                   </div>
                 `;
               }).join('')}
@@ -1897,18 +2121,44 @@
         `;
       }
 
+      const validSplits = (e.splitWith || []).filter(mid => state.members.some(m => m.id === mid));
+      const activeSplits = validSplits.length > 0 ? validSplits : state.members.map(m => m.id);
+      const settledList = Array.isArray(e.settledBy) ? e.settledBy : [];
+      const perPersonOrig = (e.amount / activeSplits.length).toFixed(e.currency === 'JPY' ? 0 : 1);
+
       return `
         <div class="tl-card" style="margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div>
-              <div style="font-size:15px;font-weight:900;">${e.note} <span style="font-size:11px;font-weight:500;color:var(--brown-mid);">(${e.payMethod})</span></div>
-              <div style="font-size:11px;color:var(--brown-mid);margin-top:2px;">${dateObj ? dateObj.short + ' · ' : ''}${payer} 先付 · ${(e.splitWith || []).length}人分帳 ${e.place ? '· 📍' + e.place : ''}</div>
+              <div style="font-size:15px;font-weight:900;">${escapeHtml(e.note)} <span style="font-size:11px;font-weight:500;color:var(--brown-mid);">(${escapeHtml(e.payMethod)})</span></div>
+              <div style="font-size:11px;color:var(--brown-mid);margin-top:2px;">${dateObj ? dateObj.short + ' · ' : ''}${escapeHtml(payer)} 先付 · 每人 ${e.currency} ${perPersonOrig} ${e.place ? '· 📍' + escapeHtml(e.place) : ''}</div>
             </div>
             <div style="text-align:right;">
               <div style="font-size:16px;font-weight:900;color:var(--teal-main);">${e.currency} ${e.amount}</div>
               <div style="font-size:11px;color:var(--brown-mid);">≈ HK$ ${e.hkdAmount.toFixed(1)}</div>
             </div>
           </div>
+
+          <div class="settle-chips-wrap">
+            <div class="settle-chips-title">找數狀態（點擊分帳人標記「已找數」）：</div>
+            <div class="settle-chips-row">
+              ${activeSplits.map(mid => {
+                const m = state.members.find(x => x.id === mid);
+                if (!m) return '';
+                if (mid === e.payer) {
+                  return `<span class="settle-pill payer"><img src="${m.avatar}" alt="">${escapeHtml(m.name)} (先付)</span>`;
+                }
+                const isSettled = settledList.includes(mid);
+                return `
+                  <button class="settle-pill ${isSettled ? 'settled' : ''}" onclick="toggleExpenseSettled('${e.id}', '${mid}')">
+                    <img src="${m.avatar}" alt="">
+                    <span>${escapeHtml(m.name)} · ${isSettled ? '✓ 已找數' : '未找數'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
           <div class="exp-actions">
             <button class="exp-mini-btn edit" onclick="startEditExpense('${e.id}')">✏️ 修改</button>
             <button class="exp-mini-btn del" onclick="deleteExpense('${e.id}')">🗑️ 移除</button>
@@ -2008,7 +2258,7 @@
         <div class="f-pill ${prepMemberFilter === 'ALL' ? 'active' : ''}" onclick="prepMemberFilter='ALL';renderPrepPage();">全部</div>
       ` + state.members.map(m => `
         <div class="f-pill ${prepMemberFilter === m.id ? 'active' : ''}" onclick="prepMemberFilter='${m.id}';renderPrepPage();">
-          <img src="${m.avatar}" alt=""><span>${m.name}</span>
+          <img src="${m.avatar}" alt=""><span>${escapeHtml(m.name)}</span>
         </div>
       `).join('');
 
@@ -2024,8 +2274,8 @@
         return `
           <div class="prep-cat-card">
             <div class="prep-cat-head">
-              <span>${cat}</span>
-              ${isAllMode ? `<button class="edit-link-btn ${isEditing ? 'editing' : ''}" onclick="toggleCategoryEdit('${cat}')">${isEditing ? '完成' : '編輯'}</button>` : `<span style="font-size:11px;color:var(--teal-main);">請剔選你已執好嘅項目</span>`}
+              <span>${escapeHtml(cat)}</span>
+              ${isAllMode ? `<button class="edit-link-btn ${isEditing ? 'editing' : ''}" onclick="toggleCategoryEdit('${escapeHtml(cat)}')">${isEditing ? '完成' : '編輯'}</button>` : `<span style="font-size:11px;color:var(--teal-main);">請剔選你已執好嘅項目</span>`}
             </div>
             ${catItems.length === 0 ? `<div style="font-size:12px;color:var(--brown-light);padding:4px 0;">暫無分項，按右上角「編輯」新增</div>` : ''}
             ${catItems.map(item => {
@@ -2038,7 +2288,7 @@
                   <div class="prep-item ${isAllDone ? 'done' : ''}">
                     <div class="prep-item-left">
                       <span style="color:var(--brown-light);">•</span>
-                      <span class="prep-text">${item.text}</span>
+                      <span class="prep-text">${escapeHtml(item.text)}</span>
                     </div>
                     ${isEditing
                       ? `<button onclick="deletePrepItem('${item.id}')" style="background:none;border:none;color:var(--coral-accent);font-weight:900;cursor:pointer;font-size:13px;">刪除</button>`
@@ -2052,7 +2302,7 @@
                   <div class="prep-item ${isMyDone ? 'done' : ''}" onclick="toggleIndividualLuggage('${item.id}', '${prepMemberFilter}')" style="cursor:pointer;">
                     <div class="prep-item-left">
                       <span style="color:var(--brown-light);">•</span>
-                      <span class="prep-text">${item.text}</span>
+                      <span class="prep-text">${escapeHtml(item.text)}</span>
                     </div>
                     <div class="tick-box ${isMyDone ? 'checked' : ''}">${isMyDone ? '✓' : ''}</div>
                   </div>
@@ -2062,8 +2312,8 @@
 
             ${isAllMode && isEditing ? `
               <div class="add-subitem-row">
-                <input type="text" id="${inputId}" placeholder="喺「${cat}」新增分項..." onkeydown="if(event.key==='Enter')addSubItemToCategory('${cat}','${inputId}')" />
-                <button onclick="addSubItemToCategory('${cat}','${inputId}')">＋ 新增</button>
+                <input type="text" id="${inputId}" placeholder="喺「${escapeHtml(cat)}」新增分項..." onkeydown="if(event.key==='Enter')addSubItemToCategory('${escapeHtml(cat)}','${inputId}')" />
+                <button onclick="addSubItemToCategory('${escapeHtml(cat)}','${inputId}')">＋ 新增</button>
               </div>
             ` : ''}
           </div>
@@ -2082,8 +2332,8 @@
         return `
           <div class="prep-cat-card">
             <div class="prep-cat-head">
-              <span>${cat}</span>
-              <button class="edit-link-btn ${isEditing ? 'editing' : ''}" onclick="toggleCategoryEdit('${cat}')">${isEditing ? '完成' : '編輯'}</button>
+              <span>${escapeHtml(cat)}</span>
+              <button class="edit-link-btn ${isEditing ? 'editing' : ''}" onclick="toggleCategoryEdit('${escapeHtml(cat)}')">${isEditing ? '完成' : '編輯'}</button>
             </div>
             ${catItems.length === 0 ? `<div style="font-size:12px;color:var(--brown-light);padding:4px 0;">暫無項目，按右上角「編輯」新增</div>` : ''}
             ${catItems.map(item => {
@@ -2092,7 +2342,7 @@
                 <div class="prep-item ${isBought ? 'done' : ''}" ${!isEditing ? `onclick="toggleBuyItem('${item.id}')" style="cursor:pointer;"` : ''}>
                   <div class="prep-item-left">
                     <span style="color:var(--brown-light);">•</span>
-                    <span class="prep-text">${item.text}</span>
+                    <span class="prep-text">${escapeHtml(item.text)}</span>
                   </div>
                   ${isEditing
                     ? `<button onclick="deletePrepItem('${item.id}')" style="background:none;border:none;color:var(--coral-accent);font-weight:900;cursor:pointer;font-size:13px;">刪除</button>`
@@ -2104,8 +2354,8 @@
 
             ${isEditing ? `
               <div class="add-subitem-row">
-                <input type="text" id="${inputId}" placeholder="喺「${cat}」新增想買項目..." onkeydown="if(event.key==='Enter')addSubItemToCategory('${cat}','${inputId}')" />
-                <button onclick="addSubItemToCategory('${cat}','${inputId}')">＋ 新增</button>
+                <input type="text" id="${inputId}" placeholder="喺「${escapeHtml(cat)}」新增想買項目..." onkeydown="if(event.key==='Enter')addSubItemToCategory('${escapeHtml(cat)}','${inputId}')" />
+                <button onclick="addSubItemToCategory('${escapeHtml(cat)}','${inputId}')">＋ 新增</button>
               </div>
             ` : ''}
           </div>
@@ -2189,17 +2439,17 @@
         <div class="member-row-card">
           ${isEditing ? `
             <label class="avatar-edit-badge" title="點擊更換相片">
-              <img src="${m.avatar}" alt="${m.name}">
+              <img src="${m.avatar}" alt="${escapeHtml(m.name)}">
               <input type="file" accept="image/*" style="display:none;" onchange="handleEditMemberAvatar(event, '${m.id}')" />
             </label>
-            <input id="edit_name_${m.id}" class="member-name-pill editable" value="${m.name}" />
+            <input id="edit_name_${m.id}" class="member-name-pill editable" value="${escapeHtml(m.name)}" />
             <button class="m-action-btn save" onclick="toggleEditMember('${m.id}')">儲存</button>
             <button class="m-action-btn del" onclick="deleteMember('${m.id}')" title="刪除成員">🗑️</button>
           ` : `
             <span style="font-size:12px;font-weight:700;white-space:nowrap;">照片：</span>
-            <img src="${m.avatar}" alt="${m.name}">
+            <img src="${m.avatar}" alt="${escapeHtml(m.name)}">
             <span style="font-size:12px;font-weight:700;white-space:nowrap;">姓名：</span>
-            <div class="member-name-pill">${m.name}</div>
+            <div class="member-name-pill">${escapeHtml(m.name)}</div>
             <button class="m-action-btn" onclick="toggleEditMember('${m.id}')">✏️ 編輯</button>
           `}
         </div>
